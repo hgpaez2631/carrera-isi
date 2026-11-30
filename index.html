@@ -130,23 +130,25 @@ textarea{width:100%;min-height:120px}
 const P=[
 [1,1,"Análisis Matemático I",[],[]],[2,1,"Álgebra y Geometría Analítica",[],[]],[3,1,"Física I",[],[]],[4,1,"Inglés I",[],[]],
 [5,1,"Lógica y Estructuras Discretas",[],[]],[6,1,"Algoritmos y Estructuras de Datos",[],[]],[7,1,"Arquitectura de Computadoras",[],[]],[8,1,"Sistemas y Procesos de Negocio",[],[]],
-[9,2,"Análisis Matemático II",[1,2],[]],[10,2,"Física II",[1,3],[]],[11,2,"Ingeniería y Sociedad",[],[]],[12,2,"Inglés II",[4],[]],
+[9,2,"Análisis Matemático II",[1,2],[]],[10,2,"Física II",[1,3],[]],[11,1,"Ingeniería y Sociedad",[],[]],[12,2,"Inglés II",[4],[]],
 [13,2,"Sintaxis y Semántica de los Lenguajes",[5,6],[]],[14,2,"Paradigmas de Programación",[5,6],[]],[15,2,"Sistemas Operativos",[7],[]],[16,2,"Análisis de Sistemas de Información",[6,8],[]],
-[17,3,"Probabilidad y Estadística",[1,2],[]],[18,3,"Economía",[],[1,2]],[19,3,"Bases de Datos",[13,16],[5,6]],[20,3,"Desarrollo de Software",[14,16],[5,6]],
+[17,2,"Probabilidad y Estadística",[1,2],[]],[18,3,"Economía",[],[1,2]],[19,3,"Bases de Datos",[13,16],[5,6]],[20,3,"Desarrollo de Software",[14,16],[5,6]],
 [21,3,"Comunicación de Datos",[],[3,7]],[22,3,"Análisis Numérico",[9],[1,2]],[23,3,"Diseño de Sistemas de Información",[14,16],[4,6,8]],
 [24,4,"Legislación",[11],[]],[25,4,"Ingeniería y Calidad de Software",[19,20,23],[13,14]],[26,4,"Redes de Datos",[15,21],[]],[27,4,"Investigación Operativa",[17,22],[]],
 [28,4,"Simulación",[17],[9]],[29,4,"Tecnologías para la Automatización",[10,22],[9]],[30,4,"Administración de Sistemas de Información",[18,23],[16]],
 [31,5,"Inteligencia Artificial",[28],[17,22]],[32,5,"Ciencia de Datos",[28],[17,19]],[33,5,"Sistemas de Gestión",[18,27],[23]],[34,5,"Gestión Gerencial",[24,30],[18]],
-[35,5,"Seguridad en los Sistemas de Información",[26,30],[20,21]],[36,5,"Proyecto Final",[25,26,30],[12,20,23]],[37,5,"Práctica Profesional Supervisada",[25,26,30],[12,20,23]]
-].map(([id,l,n,c,a])=>({id:String(id),num:id,l,n,c:c.map(String),a:a.map(String)}));
+[35,5,"Seguridad en los Sistemas de Información",[26,30],[20,21]],[36,5,"Proyecto Final",[25,26,30],[12,20,23]],[37,5,"Práctica Profesional Supervisada",[25,26,30],[12,20,23]],
+[99,3,"Seminario Integrador",[16],[6,8,13,14]]
+].map(([id,l,n,c,a])=>({id:String(id),num:id,l,n,c:c.map(String),a:a.map(String),an:id===99?1:0}));
 const E=[
 ["e1",3,"Backend de Aplicaciones",[13,14],[6]],["e2",4,"Green Software",[20,19],[14,13]],["e3",4,"Gestión Industrial de la Producción",[19],[8,16]],
 ["e4",4,"Gestión de la Mejora de los Procesos",[19],[8,16]],["e5",4,"Desarrollo y Operaciones (DevOps)",[19,20],[14,13]],["e6",4,"Desarrollo de Aplicaciones con Objetos",[13],[6]],
 ["e7",4,"Comunicación Multimedial en el desarrollo de SI",[19],[8,16]],["e8",4,"Arquitectura de Software",[19,20],[14,13]],["e9",5,"Desarrollo con Tecnologías Blockchain",[26,19],[14,20]],
 ["e10",5,"Creatividad e Innovación en Ingeniería",[30],[20]],["e11",5,"Auditoría de SI/TI",[30],[20]],["e12",5,"Gerenciamiento Estratégico",[30],[20]],
 ["e13",5,"Consultoría en Negocios Digitales",[30],[20]],["e14",5,"Emprendimientos Tecnológicos",[30],[16,19]],["e15",5,"Decisiones en Escenarios Complejos",[27],[19]],
-["e16",5,"Testing de Software",[25],[19,20]],["e17",5,"Seguridad en el Desarrollo de Software",[26,19],[20,8]],["e18",5,"Integración de Aplicaciones en Entorno Web",[26,19],[19,20]],
-["e19",5,"Ingeniería de Software de Fuentes Abiertas/Libres",[20,19,26],[13,14]]
+["e16",5,"Testing de Software",[25],[19,20]],["e17",4,"Seguridad en el Desarrollo de Software",[26,19],[20,8]],["e18",5,"Integración de Aplicaciones en Entorno Web",[26,19],[19,20]],
+["e19",5,"Ingeniería de Software de Fuentes Abiertas/Libres",[20,19,26],[13,14]],
+["e20",4,"Experiencia e Interfaces de Usuario",[],[]],["e21",5,"Creatividad y Desarrollo de Entornos Virtuales",[],[]],["e22",5,"Habilidades Blandas",[],[]]
 ].map(([id,l,n,c,a])=>({id,l,n,c:c.map(String),a:a.map(String),el:1}));
 const ST=["Pendiente","Cursando","Regular","Aprobada"];
 const NAME=Object.fromEntries(P.map(m=>[m.id,m.n]));
@@ -163,7 +165,7 @@ function vencida(id){const v=vence(id);return v?v<today():false}
 const isReg=id=>{const x=st(id);return x.s===3||(x.s===2&&!vencida(id))};
 const isAp=id=>st(id).s===3;
 function falta(m){const f=[];m.c.forEach(i=>{if(!isReg(i))f.push({i,t:"regular"})});m.a.forEach(i=>{if(!isAp(i))f.push({i,t:"aprobada"})});return f}
-function faltaRendir(m){const f=falta(m);if(m.id==="36")P.filter(p=>p.num<36).forEach(p=>{if(!isAp(p.id)&&!f.some(x=>x.i===p.id))f.push({i:p.id,t:"aprobada"})});return f}
+function faltaRendir(m){const f=falta(m);if(m.id==="36"||m.id==="99")P.filter(p=>m.id==="36"?p.num<36:p.num<=23).forEach(p=>{if(!isAp(p.id)&&!f.some(x=>x.i===p.id))f.push({i:p.id,t:"aprobada"})});return f}
 function cls(m){const x=st(m.id);if(x.s===3)return"ap";if(x.s===2)return vencida(m.id)?"ve":"re";if(x.s===1)return"cu";return falta(m).length?"lock":"av"}
 const days=d=>Math.round((d-today())/864e5);
 const fmt=d=>d.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});
@@ -174,7 +176,7 @@ async function push(){if(!sb||!uid)return;if(writing){pending=true;return}writin
   if(error)dirty=true;else dirty=false;
   writing=false;if(pending){pending=false;push()}}
 function kpis(){
-  const ob=P.filter(m=>m.id!=="37"),ap=ob.filter(m=>isAp(m.id)),re=ob.filter(m=>st(m.id).s===2&&!vencida(m.id));
+  const ob=P.filter(m=>m.num<=36),ap=ob.filter(m=>isAp(m.id)),re=ob.filter(m=>st(m.id).s===2&&!vencida(m.id));
   const notas=all().map(m=>st(m.id)).filter(x=>x.s===3&&x.n>0).map(x=>+x.n);
   const prom=notas.length?(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(2):"–";
   const pr=all().filter(m=>{const v=vence(m.id);return v&&!vencida(m.id)&&days(v)<=(+S.cfg.av||60)}).length;
@@ -183,7 +185,7 @@ function kpis(){
   $("#bar").innerHTML=`<i style="width:${ap.length/ob.length*100}%;background:var(--blue)"></i><i style="width:${re.length/ob.length*100}%;background:var(--cor)"></i>`;
 }
 function chip(m){const x=st(m.id),c=cls(m);let tag=c==="ve"?"Vencida":ST[x.s];if(x.s===3&&x.p)tag="Promoción";if(x.s===3&&x.n)tag+=" · "+esc(x.n);if(c==="av")tag="Disponible";
-  return `<button class="m ${c}" data-id="${esc(m.id)}"><span class="n"><span>${m.el?"Electiva":(m.num<36?"Nº "+m.num:"Final")}</span><span>${tag}</span></span><span class="t">${esc(m.n)}</span></button>`}
+  return `<button class="m ${c}" data-id="${esc(m.id)}"><span class="n"><span>${m.el?"Electiva":m.an?"Analista":(m.num<36?"Nº "+m.num:"Final")}</span><span>${tag}</span></span><span class="t">${esc(m.n)}</span></button>`}
 function rMapa(){$("#map").innerHTML=[1,2,3,4,5].map(l=>`<div class="lvl"><h3>${l}º nivel</h3>${P.filter(m=>m.l===l).map(chip).join("")}</div>`).join("")}
 function reqTxt(f){return f.map(x=>`${esc(NAME[x.i]||x.i)} (${x.t})`).join(", ")}
 function rPuedo(){
@@ -208,7 +210,7 @@ function rElec(){
   $("#v-elec").innerHTML=`<h2>Electivas</h2><p>Llevás <b>${hs}</b> de <b>${obj}</b> horas aprobadas.</p><div class="bar"><i style="width:${Math.min(100,hs/obj*100)}%;background:var(--blue)"></i></div>
   <div class="map" style="margin-top:16px">${[3,4,5].map(l=>`<div class="lvl"><h3>${l}º nivel</h3>${L.filter(m=>m.l===l).map(chip).join("")||'<p class="empty">—</p>'}</div>`).join("")}</div>
   <h2>Agregar otra electiva</h2><div class="grid2"><label>Nombre<input id="nE"></label><label>Nivel<select id="nL"><option>3</option><option>4</option><option>5</option></select></label><button id="bAddE" class="on" style="align-self:end">Agregar</button></div>
-  <p class="note">Correlativas según la tabla de electivas de la FRC (2023-2024). Cargá las horas de cada electiva dentro de su ficha; la oferta cambia año a año, así que podés sumar las que no estén.</p>`;
+  <p class="note">Electivas y correlativas según el Departamento de Sistemas de la FRC (listado vigente 2025). Cargá las horas de cada electiva dentro de su ficha; la oferta cambia año a año, así que podés sumar las que no estén.</p>`;
 }
 function render(){kpis();rMapa();if(tab==="puedo")rPuedo();if(tab==="reg")rReg();if(tab==="elec")rElec();if(cur)openSheet(cur)}
 function openSheet(id){
@@ -225,7 +227,7 @@ function openSheet(id){
   ${x.s===3?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="fP" ${x.p?"checked":""}> Aprobación directa (promoción)</label>`:""}
   ${v?`<p class="${vencida(id)?"x":""}" style="margin:12px 0 0">${vencida(id)?"La regularidad venció el ":"La regularidad vence el "}<b>${fmt(v)}</b>${vencida(id)?"":" ("+days(v)+" días)"}.</p>`:""}
   <h2 style="font-size:16px">Correlativas para cursar y rendir</h2>${m.c.length||m.a.length?`<ul class="req">${li(m.c,"regular")}${li(m.a,"aprobada")}</ul>`:`<p class="empty">No tiene correlativas.</p>`}
-  ${m.id==="36"?`<p class="note">Para rendir también necesitás todas las asignaturas anteriores aprobadas.</p>`:""}
+  ${m.id==="36"?`<p class="note">Para rendir también necesitás todas las asignaturas anteriores aprobadas.</p>`:""}${m.an?`<p class="note">Solo para el título intermedio de Analista Universitario. Para rendirlo necesitás aprobadas todas las materias de 1º a 3º (Nº 1 a 23). No cuenta para el avance de la ingeniería.</p>`:""}
   ${hab.length?`<h2 style="font-size:16px">Habilita (${hab.length})</h2><p class="sub">${hab.map(h=>esc(h.n)).join(" · ")}</p>`:""}
   ${S.custom.some(c=>c.id===id)?`<div class="actions"><button id="bDelE">Quitar esta electiva</button></div>`:""}`;
   document.getElementById("sheetWrap").classList.add("open");
