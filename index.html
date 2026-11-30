@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi carrera ISI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fd6">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de estudiante, clara y directa, sin adornos.
+   IDEA: el plan de estudios impreso que te dan en Alumnos, pero vivo: cada casillero cambia de color.
+   PICTURE: el mapa de 5 niveles es la pieza principal, arriba de todo.
+   COLOUR and TYPE: blanco, tinta azul profundo, azul UTN y un coral de alerta; Hanken Grotesk.
+   LAYOUT: barra de avance, pestañas, mapa en 5 columnas que se apilan en el teléfono; ficha inferior al tocar. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#0b1f3a,#e8eef7);--mut:light-dark(#5b6b80,#93a3b8);
+--line:light-dark(#dfe5ee,#22344c);--card:light-dark(#ffffff,#10213a);--blue:#1f5fd6;--blueT:light-dark(#e6efff,#173462);--cor:#ff5a3c;--corT:light-dark(#fff0ec,#4a2219);--ok:light-dark(#0f7a52,#4fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1280px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:20px;margin:22px 0 10px}
+.sub{color:var(--mut);margin:4px 0 0;font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+.kpis{display:flex;flex-wrap:wrap;gap:22px}
+.kpi b{display:block;font-size:28px;line-height:1;font-weight:700}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.warn b{color:var(--cor)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:14px;display:flex}
+.bar i{display:block;height:100%}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.m:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:14px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c);border:1.5px solid var(--b,transparent)}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.lvl h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.lvl{display:flex;flex-direction:column;gap:8px}
+.m{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:64px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;width:100%}
+.m .n{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.m .t{font-weight:600;font-size:14.5px;line-height:1.2}
+.m.av{border:1.5px dashed var(--blue)}
+.m.cu{background:var(--blueT);border-color:var(--blueT)}
+.m.re{background:var(--corT);border-color:var(--cor)}
+.m.ve{background:var(--corT);border:1.5px dashed var(--cor)}
+.m.ap{background:var(--blue);border-color:var(--blue);color:#fff}.m.ap .n{color:#d6e4ff}
+.m.lock{opacity:.55}
+.m.hl{box-shadow:0 0 0 3px var(--cor)}
+.list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.row small{color:var(--mut);display:block}
+.pill{font-size:12px;padding:3px 8px;border-radius:20px;white-space:nowrap;background:var(--line)}
+.pill.r{background:var(--cor);color:#fff}.pill.b{background:var(--blue);color:#fff}
+.empty{color:var(--mut);font-size:15px}
+.sheetbg{position:fixed;inset:0;background:#0008;display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 28px;z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -8px 30px #0004}
+.open .sheetbg,.open .sheet{display:block}
+.sheet h2{margin:0 0 2px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.seg button{padding:0 6px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+label.chk input{min-height:auto;width:20px;height:20px}
+.req li{margin:3px 0}.req .y{color:var(--ok)}.req .x{color:var(--cor)}
+ul{padding-left:20px;margin:6px 0}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+.status{font-size:13px;color:var(--mut)}
+textarea{width:100%;min-height:120px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hide{display:none!important}
+@media(max-width:900px){.map{grid-template-columns:minmax(0,1fr)}.lvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lvl h3{grid-column:1/-1;margin-top:8px}}
+@media(prefers-reduced-motion:no-preference){.m{transition:background .2s,border-color .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div><h1>Mi carrera · Ingeniería en Sistemas</h1><p class="sub">UTN Facultad Regional Córdoba · Plan 2023 (Ord. 1877 y 1878) · <span id="sync" class="status">Tus datos se guardan en este dispositivo</span></p></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+</header>
+<div class="band" style="padding-top:0">
+  <nav id="tabs">
+    <button data-t="mapa" class="on">Mapa</button><button data-t="puedo">Qué puedo hacer</button><button data-t="reg">Regularidades</button><button data-t="elec">Electivas</button><button data-t="datos">Ajustes</button>
+  </nav>
+  <section id="v-mapa">
+    <div class="legend"><span style="--c:transparent;--b:var(--line)">Pendiente</span><span style="--c:transparent;--b:var(--blue)">Podés cursarla</span><span style="--c:var(--blueT)">Cursando</span><span style="--c:var(--corT);--b:var(--cor)">Regular</span><span style="--c:var(--blue)">Aprobada</span></div>
+    <div class="map" id="map"></div>
+    <p class="note">Tocá una materia para cambiar su estado, cargar fechas y notas, y ver qué necesita y qué habilita.</p>
+  </section>
+  <section id="v-puedo" class="hide"></section>
+  <section id="v-reg" class="hide"></section>
+  <section id="v-elec" class="hide"></section>
+  <section id="v-datos" class="hide">
+    <h2>Reglas</h2>
+    <div class="grid2">
+      <label>Vigencia de la regularidad (meses)<input id="cfgVig" type="number" min="1" max="120"></label>
+      <label>Aviso antes del vencimiento (días)<input id="cfgAv" type="number" min="1" max="365"></label>
+      <label>Horas de electivas exigidas<input id="cfgEl" type="number" min="0" max="200"></label>
+    </div>
+    <p class="note">La vigencia de la regularidad viene precargada en 30 meses (dos años y medio). Confirmala con el reglamento de estudio vigente o con Alumnos de la FRC y ajustala si hace falta.</p>
+    <h2>Copia de seguridad</h2><p class="note" style="margin-top:0">Los datos quedan en este navegador. Para pasarlos a otro dispositivo, tocá "Copiar mis datos", mandátelos (por WhatsApp o mail) y en el otro dispositivo usá "Pegar datos". Conviene hacer una copia cada tanto.</p>
+    <div class="actions"><button id="bExp">Copiar mis datos</button><button id="bImpShow">Pegar datos</button><button id="bReset">Borrar todo</button></div>
+    <div id="impBox" class="hide" style="margin-top:10px"><textarea id="impTxt" placeholder="Pegá acá el texto copiado"></textarea><div class="actions"><button id="bImp" class="on">Importar</button></div></div>
+    <div id="rstBox" class="hide row" style="margin-top:10px"><span>¿Borrar todo el avance cargado? No se puede deshacer.</span><button id="bRstOk" style="border-color:var(--cor);color:var(--cor)">Sí, borrar</button></div>
+    <p class="status" id="msg"></p>
+    <p class="note">Correlatividades tomadas del Anexo I de la Ordenanza 1878 (iguales para cursar y para rendir) y de la tabla de electivas publicada por el Departamento de Sistemas de la FRC. Proyecto Final pide además todas las asignaturas previas aprobadas para rendir; la PPS pide lo mismo que Proyecto Final para inscribirse.</p>
+  </section>
+</div>
+<div id="sheetWrap"><div class="sheetbg" id="sbg"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"></div></div>
+<script>
+{
+const P=[
+[1,1,"Análisis Matemático I",[],[]],[2,1,"Álgebra y Geometría Analítica",[],[]],[3,1,"Física I",[],[]],[4,1,"Inglés I",[],[]],
+[5,1,"Lógica y Estructuras Discretas",[],[]],[6,1,"Algoritmos y Estructuras de Datos",[],[]],[7,1,"Arquitectura de Computadoras",[],[]],[8,1,"Sistemas y Procesos de Negocio",[],[]],
+[9,2,"Análisis Matemático II",[1,2],[]],[10,2,"Física II",[1,3],[]],[11,2,"Ingeniería y Sociedad",[],[]],[12,2,"Inglés II",[4],[]],
+[13,2,"Sintaxis y Semántica de los Lenguajes",[5,6],[]],[14,2,"Paradigmas de Programación",[5,6],[]],[15,2,"Sistemas Operativos",[7],[]],[16,2,"Análisis de Sistemas de Información",[6,8],[]],
+[17,3,"Probabilidad y Estadística",[1,2],[]],[18,3,"Economía",[],[1,2]],[19,3,"Bases de Datos",[13,16],[5,6]],[20,3,"Desarrollo de Software",[14,16],[5,6]],
+[21,3,"Comunicación de Datos",[],[3,7]],[22,3,"Análisis Numérico",[9],[1,2]],[23,3,"Diseño de Sistemas de Información",[14,16],[4,6,8]],
+[24,4,"Legislación",[11],[]],[25,4,"Ingeniería y Calidad de Software",[19,20,23],[13,14]],[26,4,"Redes de Datos",[15,21],[]],[27,4,"Investigación Operativa",[17,22],[]],
+[28,4,"Simulación",[17],[9]],[29,4,"Tecnologías para la Automatización",[10,22],[9]],[30,4,"Administración de Sistemas de Información",[18,23],[16]],
+[31,5,"Inteligencia Artificial",[28],[17,22]],[32,5,"Ciencia de Datos",[28],[17,19]],[33,5,"Sistemas de Gestión",[18,27],[23]],[34,5,"Gestión Gerencial",[24,30],[18]],
+[35,5,"Seguridad en los Sistemas de Información",[26,30],[20,21]],[36,5,"Proyecto Final",[25,26,30],[12,20,23]],[37,5,"Práctica Profesional Supervisada",[25,26,30],[12,20,23]]
+].map(([id,l,n,c,a])=>({id:String(id),num:id,l,n,c:c.map(String),a:a.map(String)}));
+const E=[
+["e1",3,"Backend de Aplicaciones",[13,14],[6]],["e2",4,"Green Software",[20,19],[14,13]],["e3",4,"Gestión Industrial de la Producción",[19],[8,16]],
+["e4",4,"Gestión de la Mejora de los Procesos",[19],[8,16]],["e5",4,"Desarrollo y Operaciones (DevOps)",[19,20],[14,13]],["e6",4,"Desarrollo de Aplicaciones con Objetos",[13],[6]],
+["e7",4,"Comunicación Multimedial en el desarrollo de SI",[19],[8,16]],["e8",4,"Arquitectura de Software",[19,20],[14,13]],["e9",5,"Desarrollo con Tecnologías Blockchain",[26,19],[14,20]],
+["e10",5,"Creatividad e Innovación en Ingeniería",[30],[20]],["e11",5,"Auditoría de SI/TI",[30],[20]],["e12",5,"Gerenciamiento Estratégico",[30],[20]],
+["e13",5,"Consultoría en Negocios Digitales",[30],[20]],["e14",5,"Emprendimientos Tecnológicos",[30],[16,19]],["e15",5,"Decisiones en Escenarios Complejos",[27],[19]],
+["e16",5,"Testing de Software",[25],[19,20]],["e17",5,"Seguridad en el Desarrollo de Software",[26,19],[20,8]],["e18",5,"Integración de Aplicaciones en Entorno Web",[26,19],[19,20]],
+["e19",5,"Ingeniería de Software de Fuentes Abiertas/Libres",[20,19,26],[13,14]]
+].map(([id,l,n,c,a])=>({id,l,n,c:c.map(String),a:a.map(String),el:1}));
+const ST=["Pendiente","Cursando","Regular","Aprobada"];
+const NAME=Object.fromEntries(P.map(m=>[m.id,m.n]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=()=>({v:1,m:{},custom:[],cfg:{vig:30,av:60,el:20}});
+let S=blank(),docRef=null,saveT=null,writing=false,pending=false,tab="mapa",cur=null;
+try{const l=localStorage.getItem("isi2023");if(l)S=Object.assign(blank(),JSON.parse(l))}catch(e){}
+const all=()=>[...P,...E,...S.custom.map(c=>({...c,c:[],a:[],el:1}))];
+const st=id=>S.m[id]||{s:0};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function vence(id){const x=st(id);if(x.s!==2||!x.fr)return null;const d=new Date(x.fr+"T00:00:00");d.setMonth(d.getMonth()+(+S.cfg.vig||30));return d}
+function vencida(id){const v=vence(id);return v?v<today():false}
+const isReg=id=>{const x=st(id);return x.s===3||(x.s===2&&!vencida(id))};
+const isAp=id=>st(id).s===3;
+function falta(m){const f=[];m.c.forEach(i=>{if(!isReg(i))f.push({i,t:"regular"})});m.a.forEach(i=>{if(!isAp(i))f.push({i,t:"aprobada"})});return f}
+function faltaRendir(m){const f=falta(m);if(m.id==="36")P.filter(p=>p.num<36).forEach(p=>{if(!isAp(p.id)&&!f.some(x=>x.i===p.id))f.push({i:p.id,t:"aprobada"})});return f}
+function cls(m){const x=st(m.id);if(x.s===3)return"ap";if(x.s===2)return vencida(m.id)?"ve":"re";if(x.s===1)return"cu";return falta(m).length?"lock":"av"}
+const days=d=>Math.round((d-today())/864e5);
+const fmt=d=>d.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});
+function save(){try{localStorage.setItem("isi2023",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,700)}
+async function push(){return;if(!docRef)return;if(writing){pending=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)));$("#sync").textContent="Sincronizado entre tus dispositivos"}catch(e){$("#sync").textContent="No se pudo sincronizar; queda guardado en este dispositivo"}writing=false;if(pending){pending=false;push()}}
+function kpis(){
+  const ob=P.filter(m=>m.id!=="37"),ap=ob.filter(m=>isAp(m.id)),re=ob.filter(m=>st(m.id).s===2&&!vencida(m.id));
+  const notas=all().map(m=>st(m.id)).filter(x=>x.s===3&&x.n>0).map(x=>+x.n);
+  const prom=notas.length?(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(2):"–";
+  const pr=all().filter(m=>{const v=vence(m.id);return v&&!vencida(m.id)&&days(v)<=(+S.cfg.av||60)}).length;
+  const pct=Math.round(ap.length/ob.length*100);
+  $("#kpis").innerHTML=`<div class="kpi"><b>${pct}%</b><span>${ap.length} de ${ob.length} aprobadas</span></div><div class="kpi"><b>${re.length}</b><span>regulares</span></div><div class="kpi"><b>${prom}</b><span>promedio</span></div><div class="kpi ${pr?"warn":""}"><b>${pr}</b><span>por vencer</span></div>`;
+  $("#bar").innerHTML=`<i style="width:${ap.length/ob.length*100}%;background:var(--blue)"></i><i style="width:${re.length/ob.length*100}%;background:var(--cor)"></i>`;
+}
+function chip(m){const x=st(m.id),c=cls(m);let tag=c==="ve"?"Vencida":ST[x.s];if(x.s===3&&x.p)tag="Promoción";if(x.s===3&&x.n)tag+=" · "+esc(x.n);if(c==="av")tag="Disponible";
+  return `<button class="m ${c}" data-id="${esc(m.id)}"><span class="n"><span>${m.el?"Electiva":(m.num<36?"Nº "+m.num:"Final")}</span><span>${tag}</span></span><span class="t">${esc(m.n)}</span></button>`}
+function rMapa(){$("#map").innerHTML=[1,2,3,4,5].map(l=>`<div class="lvl"><h3>${l}º nivel</h3>${P.filter(m=>m.l===l).map(chip).join("")}</div>`).join("")}
+function reqTxt(f){return f.map(x=>`${esc(NAME[x.i]||x.i)} (${x.t})`).join(", ")}
+function rPuedo(){
+  const L=all();
+  const cursar=L.filter(m=>st(m.id).s===0&&!falta(m).length);
+  const rendir=L.filter(m=>st(m.id).s===2&&!vencida(m.id)&&!faltaRendir(m).length);
+  const casi=L.filter(m=>st(m.id).s===0&&falta(m).length===1);
+  const row=(m,extra)=>`<div class="row"><span><b>${esc(m.n)}</b><small>${m.el?"Electiva · ":""}${m.l}º nivel${extra?" · "+extra:""}</small></span><button data-id="${esc(m.id)}" class="open">Ver</button></div>`;
+  $("#v-puedo").innerHTML=`<h2>Podés cursar (${cursar.length})</h2>${cursar.length?`<div class="list">${cursar.map(m=>row(m)).join("")}</div>`:`<p class="empty">No hay materias pendientes habilitadas.</p>`}
+  <h2>Podés rendir el final (${rendir.length})</h2>${rendir.length?`<div class="list">${rendir.map(m=>row(m,"vence "+fmt(vence(m.id)))).join("")}</div>`:`<p class="empty">Ninguna regular con las correlativas cumplidas.</p>`}
+  <h2>Te falta una sola (${casi.length})</h2>${casi.length?`<div class="list">${casi.map(m=>row(m,"falta "+reqTxt(falta(m)))).join("")}</div>`:`<p class="empty">Nada para mostrar.</p>`}`;
+}
+function rReg(){
+  const L=all().filter(m=>st(m.id).s===2).map(m=>({m,v:vence(m.id)})).sort((a,b)=>(a.v||9e15)-(b.v||9e15));
+  $("#v-reg").innerHTML=`<h2>Regularidades (${L.length})</h2>`+(L.length?`<div class="list">${L.map(({m,v})=>{let p;if(!v)p=`<span class="pill">Sin fecha</span>`;else{const d=days(v);p=d<0?`<span class="pill r">Vencida</span>`:`<span class="pill ${d<=(+S.cfg.av||60)?"r":"b"}">${d} días</span>`}
+    return `<div class="row"><span><b>${esc(m.n)}</b><small>${v?"Vence "+fmt(v):"Cargá la fecha en que regularizaste"}</small></span>${p}<button data-id="${esc(m.id)}" class="open">Ver</button></div>`}).join("")}</div>`:`<p class="empty">Todavía no cargaste materias regulares.</p>`)+
+    `<p class="note">El vencimiento se calcula con la vigencia configurada en Ajustes (${+S.cfg.vig||30} meses desde la fecha de regularización). Una regularidad vencida deja de contar para las correlatividades.</p>`;
+}
+function rElec(){
+  const L=[...E,...S.custom.map(c=>({...c,c:[],a:[],el:1}))];
+  const hs=L.filter(m=>isAp(m.id)).reduce((a,m)=>a+(+st(m.id).h||0),0),obj=+S.cfg.el||20;
+  $("#v-elec").innerHTML=`<h2>Electivas</h2><p>Llevás <b>${hs}</b> de <b>${obj}</b> horas aprobadas.</p><div class="bar"><i style="width:${Math.min(100,hs/obj*100)}%;background:var(--blue)"></i></div>
+  <div class="map" style="margin-top:16px">${[3,4,5].map(l=>`<div class="lvl"><h3>${l}º nivel</h3>${L.filter(m=>m.l===l).map(chip).join("")||'<p class="empty">—</p>'}</div>`).join("")}</div>
+  <h2>Agregar otra electiva</h2><div class="grid2"><label>Nombre<input id="nE"></label><label>Nivel<select id="nL"><option>3</option><option>4</option><option>5</option></select></label><button id="bAddE" class="on" style="align-self:end">Agregar</button></div>
+  <p class="note">Correlativas según la tabla de electivas de la FRC (2023-2024). Cargá las horas de cada electiva dentro de su ficha; la oferta cambia año a año, así que podés sumar las que no estén.</p>`;
+}
+function render(){kpis();rMapa();if(tab==="puedo")rPuedo();if(tab==="reg")rReg();if(tab==="elec")rElec();if(cur)openSheet(cur)}
+function openSheet(id){
+  cur=id;const m=all().find(x=>x.id===id);if(!m)return closeSheet();const x=st(id),f=falta(m),v=vence(id);
+  const hab=all().filter(o=>o.c.includes(id)||o.a.includes(id));
+  const li=(ids,t)=>ids.map(i=>{const ok=t==="regular"?isReg(i):isAp(i);return `<li class="${ok?"y":"x"}">${ok?"✓":"✗"} ${esc(NAME[i]||i)} <small>(${t})</small></li>`}).join("");
+  $("#sheet").innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 id="shT">${esc(m.n)}</h2><p class="sub">${m.el?"Electiva · ":(m.num?"Nº "+m.num+" · ":"")}${m.l}º nivel${f.length&&x.s===0?" · Todavía no podés cursarla":""}</p></div><button id="shX" aria-label="Cerrar">Cerrar</button></div>
+  <div class="seg">${ST.map((t,i)=>`<button data-s="${i}" class="${x.s===i?"on":""}">${t}</button>`).join("")}</div>
+  <div class="grid2">
+   ${x.s>=2?`<label>Fecha de regularización<input type="date" id="fFr" value="${esc(x.fr||"")}"></label>`:""}
+   ${x.s===3?`<label>Nota final<input type="number" id="fN" min="1" max="10" step="1" value="${esc(x.n||"")}"></label><label>Fecha de aprobación<input type="date" id="fFa" value="${esc(x.fa||"")}"></label>`:""}
+   ${m.el?`<label>Horas de la electiva<input type="number" id="fH" min="0" max="20" value="${esc(x.h||"")}"></label>`:""}
+  </div>
+  ${x.s===3?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="fP" ${x.p?"checked":""}> Aprobación directa (promoción)</label>`:""}
+  ${v?`<p class="${vencida(id)?"x":""}" style="margin:12px 0 0">${vencida(id)?"La regularidad venció el ":"La regularidad vence el "}<b>${fmt(v)}</b>${vencida(id)?"":" ("+days(v)+" días)"}.</p>`:""}
+  <h2 style="font-size:16px">Correlativas para cursar y rendir</h2>${m.c.length||m.a.length?`<ul class="req">${li(m.c,"regular")}${li(m.a,"aprobada")}</ul>`:`<p class="empty">No tiene correlativas.</p>`}
+  ${m.id==="36"?`<p class="note">Para rendir también necesitás todas las asignaturas anteriores aprobadas.</p>`:""}
+  ${hab.length?`<h2 style="font-size:16px">Habilita (${hab.length})</h2><p class="sub">${hab.map(h=>esc(h.n)).join(" · ")}</p>`:""}
+  ${S.custom.some(c=>c.id===id)?`<div class="actions"><button id="bDelE">Quitar esta electiva</button></div>`:""}`;
+  document.getElementById("sheetWrap").classList.add("open");
+  document.querySelectorAll(".m").forEach(b=>b.classList.toggle("hl",b.dataset.id===id));
+}
+function closeSheet(){cur=null;document.getElementById("sheetWrap").classList.remove("open");document.querySelectorAll(".m.hl").forEach(b=>b.classList.remove("hl"))}
+function set(id,patch){const o=Object.assign({s:0},S.m[id],patch);if(o.s===0&&!o.h)delete S.m[id];else S.m[id]=o;save();render()}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===t));["mapa","puedo","reg","elec","datos"].forEach(v=>$("#v-"+v).classList.toggle("hide",v!==tab));render();if(tab==="datos")rDatos();return}
+  if(t.dataset.id){openSheet(t.dataset.id);return}
+  if(t.dataset.s!==undefined&&cur){const s=+t.dataset.s,p={s};if(s>=2&&!st(cur).fr)p.fr=new Date().toISOString().slice(0,10);set(cur,p);return}
+  if(t.id==="shX")return closeSheet();
+  if(t.id==="bAddE"){const n=$("#nE").value.trim();if(!n)return;S.custom.push({id:"c"+Date.now(),n:n.slice(0,80),l:+$("#nL").value});save();render();return}
+  if(t.id==="bDelE"){S.custom=S.custom.filter(c=>c.id!==cur);delete S.m[cur];closeSheet();save();render();return}
+  if(t.id==="bExp"){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>msg("Datos copiados. Guardalos donde quieras."),()=>{$("#impBox").classList.remove("hide");$("#impTxt").value=JSON.stringify(S);msg("Copiá el texto del recuadro.")});return}
+  if(t.id==="bImpShow"){$("#impBox").classList.toggle("hide");return}
+  if(t.id==="bImp"){try{const d=JSON.parse($("#impTxt").value);if(!d||typeof d.m!=="object")throw 0;S=Object.assign(blank(),d);save();render();rDatos();msg("Datos importados.")}catch(_){msg("El texto no tiene el formato esperado.")}return}
+  if(t.id==="bReset"){$("#rstBox").classList.toggle("hide");return}
+  if(t.id==="bRstOk"){S=blank();save();render();rDatos();$("#rstBox").classList.add("hide");msg("Se borró todo el avance.")}
+});
+$("#sbg").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeSheet()});
+document.addEventListener("change",e=>{const t=e.target;if(!cur&&!t.id.startsWith("cfg"))return;
+  if(t.id==="fFr")set(cur,{fr:t.value});if(t.id==="fFa")set(cur,{fa:t.value});
+  if(t.id==="fN")set(cur,{n:Math.max(0,Math.min(10,+t.value||0))||""});if(t.id==="fH")set(cur,{h:Math.max(0,+t.value||0)});if(t.id==="fP")set(cur,{p:t.checked});
+  if(t.id==="cfgVig")S.cfg.vig=+t.value||30;if(t.id==="cfgAv")S.cfg.av=+t.value||60;if(t.id==="cfgEl")S.cfg.el=+t.value||20;
+  if(t.id.startsWith("cfg")){save();render()}});
+function rDatos(){$("#cfgVig").value=S.cfg.vig;$("#cfgAv").value=S.cfg.av;$("#cfgEl").value=S.cfg.el}
+const msg=t=>{$("#msg").textContent=t};
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
