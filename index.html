@@ -9,6 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +85,7 @@ textarea{width:100%;min-height:120px}
 <body>
 <header class="band">
   <div class="top">
-    <div><h1>Mi carrera · Ingeniería en Sistemas</h1><p class="sub">UTN Facultad Regional Córdoba · Plan 2023 (Ord. 1877 y 1878) · <span id="sync" class="status">Tus datos se guardan en este dispositivo</span></p></div>
+    <div><h1>Mi carrera · Ingeniería en Sistemas</h1><p class="sub">UTN Facultad Regional Córdoba · Plan 2023 (Ord. 1877 y 1878) · <span id="sync" class="status">Guardado solo en este dispositivo</span></p></div>
     <div class="kpis" id="kpis"></div>
   </div>
   <div class="bar" id="bar" aria-hidden="true"></div>
@@ -96,12 +97,18 @@ textarea{width:100%;min-height:120px}
   <section id="v-mapa">
     <div class="legend"><span style="--c:transparent;--b:var(--line)">Pendiente</span><span style="--c:transparent;--b:var(--blue)">Podés cursarla</span><span style="--c:var(--blueT)">Cursando</span><span style="--c:var(--corT);--b:var(--cor)">Regular</span><span style="--c:var(--blue)">Aprobada</span></div>
     <div class="map" id="map"></div>
+    <p class="note" id="syncHint">Para tener los mismos datos en el celular y en la PC, conectá tu mail en Ajustes.</p>
     <p class="note">Tocá una materia para cambiar su estado, cargar fechas y notas, y ver qué necesita y qué habilita.</p>
   </section>
   <section id="v-puedo" class="hide"></section>
   <section id="v-reg" class="hide"></section>
   <section id="v-elec" class="hide"></section>
   <section id="v-datos" class="hide">
+    <h2>Sincronizar entre celular y PC</h2>
+    <div id="acOut"><p style="margin-top:0">Ingresá tu mail y te llega un link para entrar, sin contraseña. Hacelo en cada dispositivo con el mismo mail y los datos quedan iguales en todos.</p>
+    <div class="grid2"><label>Tu mail<input id="acMail" type="email" autocomplete="email" inputmode="email"></label><button id="bLogin" class="on" style="align-self:end">Enviarme el link</button></div></div>
+    <div id="acIn" class="hide row"><span>Conectado como <b id="acWho"></b></span><button id="bLogout">Cerrar sesión</button></div>
+    <p class="status" id="acMsg"></p>
     <h2>Reglas</h2>
     <div class="grid2">
       <label>Vigencia de la regularidad (meses)<input id="cfgVig" type="number" min="1" max="120"></label>
@@ -109,7 +116,7 @@ textarea{width:100%;min-height:120px}
       <label>Horas de electivas exigidas<input id="cfgEl" type="number" min="0" max="200"></label>
     </div>
     <p class="note">La vigencia de la regularidad viene precargada en 30 meses (dos años y medio). Confirmala con el reglamento de estudio vigente o con Alumnos de la FRC y ajustala si hace falta.</p>
-    <h2>Copia de seguridad</h2><p class="note" style="margin-top:0">Los datos quedan en este navegador. Para pasarlos a otro dispositivo, tocá "Copiar mis datos", mandátelos (por WhatsApp o mail) y en el otro dispositivo usá "Pegar datos". Conviene hacer una copia cada tanto.</p>
+    <h2>Copia de seguridad</h2><p class="note" style="margin-top:0">Si no querés usar la sincronización, podés pasar los datos a mano: "Copiar mis datos", mandártelos y en el otro dispositivo "Pegar datos".</p>
     <div class="actions"><button id="bExp">Copiar mis datos</button><button id="bImpShow">Pegar datos</button><button id="bReset">Borrar todo</button></div>
     <div id="impBox" class="hide" style="margin-top:10px"><textarea id="impTxt" placeholder="Pegá acá el texto copiado"></textarea><div class="actions"><button id="bImp" class="on">Importar</button></div></div>
     <div id="rstBox" class="hide row" style="margin-top:10px"><span>¿Borrar todo el avance cargado? No se puede deshacer.</span><button id="bRstOk" style="border-color:var(--cor);color:var(--cor)">Sí, borrar</button></div>
@@ -146,7 +153,7 @@ const NAME=Object.fromEntries(P.map(m=>[m.id,m.n]));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const blank=()=>({v:1,m:{},custom:[],cfg:{vig:30,av:60,el:20}});
-let S=blank(),docRef=null,saveT=null,writing=false,pending=false,tab="mapa",cur=null;
+let S=blank(),sb=null,uid=null,dirty=false,saveT=null,writing=false,pending=false,tab="mapa",cur=null;
 try{const l=localStorage.getItem("isi2023");if(l)S=Object.assign(blank(),JSON.parse(l))}catch(e){}
 const all=()=>[...P,...E,...S.custom.map(c=>({...c,c:[],a:[],el:1}))];
 const st=id=>S.m[id]||{s:0};
@@ -160,8 +167,12 @@ function faltaRendir(m){const f=falta(m);if(m.id==="36")P.filter(p=>p.num<36).fo
 function cls(m){const x=st(m.id);if(x.s===3)return"ap";if(x.s===2)return vencida(m.id)?"ve":"re";if(x.s===1)return"cu";return falta(m).length?"lock":"av"}
 const days=d=>Math.round((d-today())/864e5);
 const fmt=d=>d.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});
-function save(){try{localStorage.setItem("isi2023",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,700)}
-async function push(){return;if(!docRef)return;if(writing){pending=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)));$("#sync").textContent="Sincronizado entre tus dispositivos"}catch(e){$("#sync").textContent="No se pudo sincronizar; queda guardado en este dispositivo"}writing=false;if(pending){pending=false;push()}}
+function save(){S.ts=Date.now();try{localStorage.setItem("isi2023",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,700)}
+async function push(){if(!sb||!uid)return;if(writing){pending=true;return}writing=true;
+  const {error}=await sb.from("carrera_estado").upsert({user_id:uid,data:S,updated_at:new Date(S.ts||Date.now()).toISOString()});
+  $("#sync").textContent=error?"Sin conexión: se sincroniza cuando vuelva internet":"Sincronizado";
+  if(error)dirty=true;else dirty=false;
+  writing=false;if(pending){pending=false;push()}}
 function kpis(){
   const ob=P.filter(m=>m.id!=="37"),ap=ob.filter(m=>isAp(m.id)),re=ob.filter(m=>st(m.id).s===2&&!vencida(m.id));
   const notas=all().map(m=>st(m.id)).filter(x=>x.s===3&&x.n>0).map(x=>+x.n);
@@ -245,6 +256,25 @@ document.addEventListener("change",e=>{const t=e.target;if(!cur&&!t.id.startsWit
   if(t.id.startsWith("cfg")){save();render()}});
 function rDatos(){$("#cfgVig").value=S.cfg.vig;$("#cfgAv").value=S.cfg.av;$("#cfgEl").value=S.cfg.el}
 const msg=t=>{$("#msg").textContent=t};
+const SB_URL="https://ppezacjusycapnrkvigp.supabase.co",SB_KEY="sb_publishable_CEZCxhwuiZgxdLT7JtMCKA_3TngcTA0";
+async function pull(){if(!sb||!uid)return;
+  const {data,error}=await sb.from("carrera_estado").select("data,updated_at").eq("user_id",uid).maybeSingle();
+  if(error){$("#sync").textContent="Sin conexión: guardado en este dispositivo";return}
+  const rt=data?Date.parse(data.updated_at):0,lt=S.ts||0;
+  if(data&&(rt>lt||!Object.keys(S.m).length&&!S.custom.length)){S=Object.assign(blank(),data.data);S.ts=rt;try{localStorage.setItem("isi2023",JSON.stringify(S))}catch(e){}render();if(tab==="datos")rDatos();$("#sync").textContent="Sincronizado"}
+  else if(!data||lt>rt||dirty)push();else $("#sync").textContent="Sincronizado"}
+function showAcct(u){uid=u?u.id:null;$("#acOut").classList.toggle("hide",!!u);$("#acIn").classList.toggle("hide",!u);$("#syncHint").classList.toggle("hide",!!u);
+  if(u){$("#acWho").textContent=u.email||"";pull()}else $("#sync").textContent="Guardado solo en este dispositivo"}
+try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"implicit"}});
+  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null;if((u&&u.id)!==uid)showAcct(u);if(ev==="SIGNED_IN"&&location.hash.includes("access_token"))history.replaceState(null,"",location.pathname)});
+  sb.auth.getSession().then(({data})=>showAcct(data.session?.user||null));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+  window.addEventListener("online",()=>pull());}}catch(e){}
+document.getElementById("bLogin").addEventListener("click",async()=>{const m=$("#acMail").value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$("#acMsg").textContent="Revisá el mail.";return}
+  if(!sb){$("#acMsg").textContent="No hay conexión con el servidor. Probá más tarde.";return}
+  $("#acMsg").textContent="Enviando…";const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
+  $("#acMsg").textContent=error?"No se pudo enviar ("+error.message+"). Esperá unos minutos y probá de nuevo.":"Listo: revisá tu correo (y la carpeta de spam) y tocá el link desde este mismo dispositivo."});
+document.getElementById("bLogout").addEventListener("click",async()=>{await sb.auth.signOut();showAcct(null);$("#acMsg").textContent="Sesión cerrada. Los datos siguen en este dispositivo."});
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
